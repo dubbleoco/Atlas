@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS — Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08080A;
+    --surface: #111114;
+    --surface2: #18181C;
+    --surface3: #1F1F24;
+    --border: #2A2A30;
+    --border-light: #35353D;
+    --text: #E4E2DE;
+    --text-muted: #8A8890;
+    --text-dim: #55535A;
+    --gold: #D4A853;
+    --gold-dim: #B8923F;
+    --gold-glow: rgba(212, 168, 83, 0.08);
+    --gold-glow2: rgba(212, 168, 83, 0.15);
+    --green: #4ADE80;
+    --green-dim: rgba(74, 222, 128, 0.12);
+    --red: #F87171;
+    --red-dim: rgba(248, 113, 113, 0.12);
+    --amber: #FBBF24;
+    --amber-dim: rgba(251, 191, 36, 0.12);
+    --blue: #60A5FA;
+    --blue-dim: rgba(96, 165, 250, 0.12);
+    --purple: #A78BFA;
+    --purple-dim: rgba(167, 139, 250, 0.12);
+    --cyan: #22D3EE;
+    --cyan-dim: rgba(34, 211, 238, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* === TOP BAR === */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(212,168,83,0.03) 0%, transparent 100%);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .atlas-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .atlas-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--bg);
+    letter-spacing: -1px;
+    box-shadow: 0 0 20px rgba(212,168,83,0.2);
+  }
+
+  .atlas-name {
+    font-family: 'Instrument Serif', serif;
+    font-size: 24px;
+    color: var(--gold);
+    letter-spacing: 3px;
+  }
+
+  .atlas-subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease-in-out infinite;
+    box-shadow: 0 0 8px rgba(74,222,128,0.4);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .status-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .time-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* === COMMAND STRIP === */
+  .command-strip {
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+  }
+
+  .directive-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 4px 10px;
+    background: var(--gold-glow);
+    border-radius: 4px;
+    border: 1px solid rgba(212,168,83,0.15);
+  }
+
+  .directive-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .directive-text strong {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* === FOCUS BLOCK (ADHD) === */
+  .focus-block {
+    margin: 20px 28px 0;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(212,168,83,0.06) 0%, rgba(212,168,83,0.02) 100%);
+    border: 1px solid rgba(212,168,83,0.15);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .focus-timer {
+    text-align: center;
+    min-width: 80px;
+  }
+
+  .focus-timer-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .focus-timer-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .focus-divider {
+    width: 1px;
+    height: 48px;
+    background: var(--border);
+  }
+
+  .focus-content { flex: 1; }
+
+  .focus-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .focus-description {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .focus-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-top: 6px;
+  }
+
+  .focus-tag.revenue { background: var(--green-dim); color: var(--green); }
+  .focus-tag.growth { background: var(--blue-dim); color: var(--blue); }
+  .focus-tag.ops { background: var(--amber-dim); color: var(--amber); }
+
+  .focus-progress-bar {
+    width: 160px;
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-left: auto;
+  }
+
+  .focus-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* === GRID === */
+  .grid-container {
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .grid-row {
+    display: grid;
+    gap: 16px;
+  }
+
+  .grid-row.top { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .grid-row.mid { grid-template-columns: 2fr 1fr 1fr; }
+  .grid-row.bottom { grid-template-columns: 1fr 1fr; }
+
+  /* === AGENT WIDGET === */
+  .widget {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .widget:hover {
+    border-color: var(--border-light);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .widget-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .widget-agent {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .agent-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .agent-dot.owl { background: var(--purple); box-shadow: 0 0 8px rgba(167,139,250,0.4); }
+  .agent-dot.berm { background: var(--amber); box-shadow: 0 0 8px rgba(251,191,36,0.4); }
+  .agent-dot.sock { background: var(--red); box-shadow: 0 0 8px rgba(248,113,113,0.4); }
+  .agent-dot.orp { background: var(--green); box-shadow: 0 0 8px rgba(74,222,128,0.4); }
+  .agent-dot.plotter { background: var(--cyan); box-shadow: 0 0 8px rgba(34,211,238,0.4); }
+  .agent-dot.guide { background: var(--blue); box-shadow: 0 0 8px rgba(96,165,250,0.4); }
+  .agent-dot.dubble { background: var(--gold); box-shadow: 0 0 8px rgba(212,168,83,0.4); }
+
+  .agent-name {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  .agent-name.owl { color: var(--purple); }
+  .agent-name.berm { color: var(--amber); }
+  .agent-name.sock { color: var(--red); }
+  .agent-name.orp { color: var(--green); }
+  .agent-name.plotter { color: var(--cyan); }
+  .agent-name.guide { color: var(--blue); }
+  .agent-name.dubble { color: var(--gold); }
+
+  .widget-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+  }
+
+  .widget-status.active { background: var(--green-dim); color: var(--green); }
+  .widget-status.idle { background: var(--amber-dim); color: var(--amber); }
+  .widget-status.learning { background: var(--purple-dim); color: var(--purple); }
+
+  .widget-blurb {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+    min-height: 42px;
+  }
+
+  .widget-blurb em {
+    color: var(--text);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .widget-metric {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .metric-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .metric-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .metric-change {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    margin-left: auto;
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .metric-change.up { background: var(--green-dim); color: var(--green); }
+  .metric-change.down { background: var(--red-dim); color: var(--red); }
+  .metric-change.neutral { background: var(--amber-dim); color: var(--amber); }
+
+  /* === CROSS-AGENT INSIGHTS === */
+  .insights-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+
+  .insights-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .insights-title::before {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .insight-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 14px;
+  }
+
+  .insight-item:last-child { border-bottom: none; }
+
+  .insight-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+    height: fit-content;
+    margin-top: 2px;
+  }
+
+  .insight-type.opportunity { background: var(--green-dim); color: var(--green); }
+  .insight-type.warning { background: var(--red-dim); color: var(--red); }
+  .insight-type.synergy { background: var(--purple-dim); color: var(--purple); }
+  .insight-type.idea { background: var(--gold-glow2); color: var(--gold); }
+
+  .insight-content {
+    flex: 1;
+  }
+
+  .insight-headline {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .insight-detail {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .insight-agents {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .insight-agent-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: var(--surface3);
+    color: var(--text-dim);
+  }
+
+  /* === OWL PIPELINE === */
+  .owl-pipeline {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+
+  .pipeline-stage {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pipeline-stage:last-child { border-bottom: none; }
+
+  .stage-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text-dim);
+    min-width: 28px;
+  }
+
+  .stage-content { flex: 1; }
+
+  .stage-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .stage-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .stage-bar {
+    width: 100px;
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .stage-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .stage-bar-fill.purple { background: var(--purple); }
+  .stage-bar-fill.gold { background: var(--gold); }
+  .stage-bar-fill.green { background: var(--green); }
+
+  /* === REVENUE OVERVIEW === */
+  .revenue-chart {
+    padding-top: 12px;
+  }
+
+  .rev-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+  }
+
+  .rev-bar-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 80px;
+    text-align: right;
+  }
+
+  .rev-bar-track {
+    flex: 1;
+    height: 16px;
+    background: var(--surface3);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .rev-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .rev-bar-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text);
+    width: 65px;
+    text-align: right;
+  }
+
+  /* === FOOTER === */
+  .footer {
+    text-align: center;
+    padding: 24px 0 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .delay-1 { animation-delay: 0.05s; }
+  .delay-2 { animation-delay: 0.1s; }
+  .delay-3 { animation-delay: 0.15s; }
+  .delay-4 { animation-delay: 0.2s; }
+  .delay-5 { animation-delay: 0.25s; }
+  .delay-6 { animation-delay: 0.3s; }
+  .delay-7 { animation-delay: 0.35s; }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 1100px) {
+    .grid-row.top { grid-template-columns: 1fr 1fr; }
+    .grid-row.mid { grid-template-columns: 1fr 1fr; }
+    .grid-row.bottom { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .grid-row.top, .grid-row.mid, .grid-row.bottom { grid-template-columns: 1fr; }
+    .topbar { padding: 12px 16px; }
+    .grid-container { padding: 16px; }
+    .focus-block { margin: 16px; flex-direction: column; text-align: center; }
+    .focus-divider { width: 48px; height: 1px; }
+    .focus-progress-bar { margin: 8px auto 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="atlas-logo">
+      <div class="atlas-icon">A</div>
+      <div>
+        <div class="atlas-name">ATLAS</div>
+        <div class="atlas-subtitle">Chief Executive Agent</div>
+      </div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="pulse-dot"></div>
+      <span class="status-text">7 AGENTS ONLINE</span>
+    </div>
+    <div style="width:1px;height:20px;background:var(--border)"></div>
+    <div class="time-display" id="clock">--:-- --</div>
+  </div>
+</div>
+
+<!-- DAILY DIRECTIVE -->
+<div class="command-strip">
+  <span class="directive-label">Today's Focus</span>
+  <span class="directive-text"><strong>Neall</strong> — Sock Riot needs 3 product photos uploaded by 2pm. Guide season opens in 6 weeks. OWL flagged a plotter portrait idea worth $2K+. Don't context-switch until photos are done.</span>
+</div>
+
+<!-- FOCUS BLOCK (ADHD TIME-BOXER) -->
+<div class="focus-block animate-in">
+  <div class="focus-timer">
+    <div class="focus-timer-value" id="focusTimer">25:00</div>
+    <div class="focus-timer-label">Focus Block</div>
+  </div>
+  <div class="focus-divider"></div>
+  <div class="focus-content">
+    <div class="focus-title">📦 Sock Riot: Product Photography Session</div>
+    <div class="focus-description">Shoot 3 new Blue Q gift box combos. Use Canon R6 II, lightbox setup. Upload to Shopify draft listings when done.</div>
+    <span class="focus-tag revenue">REVENUE IMPACT</span>
+  </div>
+  <div class="focus-progress-bar">
+    <div class="focus-progress-fill" style="width: 35%"></div>
+  </div>
+</div>
+
+<!-- AGENT WIDGETS GRID -->
+<div class="grid-container">
+
+  <!-- ROW 1: Agent Status Tiles -->
+  <div class="grid-row top">
+
+    <!-- OWL -->
+    <div class="widget animate-in delay-1">
+      <div class="widget-header">
+        <div class="widget-agent">
+          <div class="agent-dot owl"></div>
+          <span class="agent-name owl">OWL</span>
+        </div>
+        <span class="widget-status active">LISTENING</span>
+      </div>
+      <div class="widget-blurb">
+        <em>12 pellets</em> captured this week. 3 Ideas flagged as high-potential — 1 routed to Plotter agent, 1 held for your review. Research pellet on "wholesale sock pricing" completed.
+      </div>
+      <div class="widget-metric">
+        <span class="metric-value">47</span>
+        <span class="metric-label">pellets this month</span>
+        <span class="metric-change up">+18%</span>
+      </div>
+    </div>
+
+    <!-- BERM -->
+    <div class="widget animate-in delay-2">
+      <div class="widget-header">
+        <div class="widget-agent">
+          <div class="agent-dot berm"></div>
+          <span class="agent-name berm">BERM</span>
+        </div>
+        <span class="widget-status active">ACTIVE</span>
+      </div>
+      <div class="widget-blurb">
+        Next event: <em>Bunny Hop Enduro</em> in 9 days. SmugMug gallery from last event hit <em>2,340 views</em> — 68 photo sales. Top seller: rider #22 crash sequence.
+      </div>
+      <div class="widget-metric">
+        <span class="metric-value">$1,840</span>
+        <span class="metric-label">MTD revenue</span>
+        <span class="metric-change up">+24%</span>
+      </div>
+    </div>
+
+    <!-- SOCK RIOT -->
+    <div class="widget animate-in delay-3">
+      <div class="widget-header">
+        <div class="widget-agent">
+          <div class="agent-dot sock"></div>
+          <span class="agent-name sock">SOCK RIOT</span>
+        </div>
+        <span class="widget-status idle">AWAITING PHOTOS</span>
+      </div>
+      <div class="widget-blurb">
+        <em>8 orders</em> this week, AOV up to $34. Gift box add-on rate: <em>62%</em>. Facebook ad ROAS sitting at 3.2x. Blocked: 3 new listings need product photos.
+      </div>
+      <div class="widget-metric">
+        <span class="metric-value">$2,180</span>
+        <span class="metric-label">MTD revenue</span>
+        <span class="metric-change up">+41%</span>
+      </div>
+    </div>
+
+    <!-- AGENT ORP -->
+    <div class="widget animate-in delay-4">
+      <div class="widget-header">
+        <div class="widget-agent">
+          <div class="agent-dot orp"></div>
+          <span class="agent-name orp">ORP</span>
+        </div>
+        <span class="widget-status active">TRADING</span>
+      </div>
+      <div class="widget-blurb">
+        Current asset: <em>DeWalt drill set</em> (est. $180). Started from a $5 thrift lamp. <em>7 trades completed</em>. 3 active negotiations on Marketplace. Next target: $250+ range.
+      </div>
+      <div class="widget-metric">
+        <span class="metric-value">$180</span>
+        <span class="metric-label">current value</span>
+        <span class="metric-change up">3,500%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: More Agents + Cross-Insights -->
+  <div class="grid-row mid">
+
+    <!-- CROSS-AGENT INSIGHTS (large panel) -->
+    <div class="insights-panel animate-in delay-5">
+      <div class="insights-title">Atlas Cross-Agent Intelligence</div>
+
+      <div class="insight-item">
+        <span class="insight-type synergy">SYNERGY</span>
+        <div class="insight-content">
+          <div class="insight-headline">BermSnap × Plotter = Event Portrait Upsell</div>
+          <div class="insight-detail">You photograph riders at events. You have a plotter. Offer custom pen-drawn rider portraits at checkout on SmugMug or as a premium add-on. Estimated $45-85/portrait, zero extra event cost.</div>
+          <div class="insight-agents">
+            <span class="insight-agent-tag">BERM</span>
+            <span class="insight-agent-tag">PLOTTER</span>
+            <span class="insight-agent-tag">OWL → Idea</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-item">
+        <span class="insight-type opportunity">REVENUE</span>
+        <div class="insight-content">
+          <div class="insight-headline">Guide Season Prep: Pre-Booking Window Opens</div>
+          <div class="insight-detail">March 1 = 6 weeks to opener. Historical data suggests guides who open booking in Feb capture 40% more season revenue. Email blast + social push recommended this week.</div>
+          <div class="insight-agents">
+            <span class="insight-agent-tag">GUIDE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-item">
+        <span class="insight-type warning">ATTENTION</span>
+        <div class="insight-content">
+          <div class="insight-headline">Context-Switching Overload Detected</div>
+          <div class="insight-detail">You touched 5 different agents yesterday but completed 0 revenue-generating tasks. ATLAS recommends max 2 agent contexts per day. Today: Sock Riot photos → Guide pre-booking email. Nothing else.</div>
+          <div class="insight-agents">
+            <span class="insight-agent-tag">ADHD GUARD</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-item">
+        <span class="insight-type idea">FROM OWL</span>
+        <div class="insight-content">
+          <div class="insight-headline">"Subscription gift box — socks + local maker item monthly"</div>
+          <div class="insight-detail">OWL pellet from Feb 19. ATLAS analysis: combines Sock Riot inventory with Dubble-O products. Subscription model = recurring revenue. Monthly box: 2 socks + 1 laser-cut coaster or plotted card. Est. $29/mo, 20 subs = $580 MRR.</div>
+          <div class="insight-agents">
+            <span class="insight-agent-tag">OWL</span>
+            <span class="insight-agent-tag">SOCK RIOT</span>
+            <span class="insight-agent-tag">DUBBLE-O</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLOTTER PORTRAITS -->
+    <div class="widget animate-in delay-6">
+      <div class="widget-header">
+        <div class="widget-agent">
+          <div class="agent-dot plotter"></div>
+          <span class="agent-name plotter">PLOTTER</span>
+        </div>
+        <span class="widget-status learning">BUILDING</span>
+      </div>
+      <div class="widget-blurb">
+        Portfolio: <em>6 test plots</em> complete. TikTok process video drafted. Pricing model set: $75 / $125 / $225 tiers. First customer inquiry via Instagram DM.
+      </div>
+      <div class="widget-metric">
+        <span class="metric-value">$0</span>
+        <span class="metric-label">pre-launch</span>
+        <span class="metric-change neutral">BETA</span>
+      </div>
+    </div>
+
+    <!-- GUIDE -->
+    <div class="widget animate-in delay-7">
+      <div class="widget-header">
+        <div class="widget-agent">
+          <div class="agent-dot guide"></div>
+          <span class="agent-name guide">GUIDE</span>
+        </div>
+        <span class="widget-status idle">OFF-SEASON</span>
+      </div>
+      <div class="widget-blurb">
+        Season opens in <em>6 weeks</em>. Au Sable CFS: 340 (stable). 4 bookings already in for April. Website needs spring update. Pre-season email list: 128 contacts.
+      </div>
+      <div class="widget-metric">
+        <span class="metric-value">$1,800</span>
+        <span class="metric-label">pre-booked</span>
+        <span class="metric-change up">4 trips</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3: OWL Pipeline + Revenue Overview -->
+  <div class="grid-row bottom">
+
+    <!-- OWL → REVENUE PIPELINE -->
+    <div class="owl-pipeline animate-in delay-5">
+      <div class="insights-title">OWL → Revenue Pipeline</div>
+
+      <div class="pipeline-stage">
+        <div class="stage-number">47</div>
+        <div class="stage-content">
+          <div class="stage-title">Raw Pellets (All Types)</div>
+          <div class="stage-count">Ideas: 14 · TODOs: 18 · Research: 8 · Reminders: 4 · Memories: 3</div>
+        </div>
+        <div class="stage-bar"><div class="stage-bar-fill purple" style="width:100%"></div></div>
+      </div>
+
+      <div class="pipeline-stage">
+        <div class="stage-number">14</div>
+        <div class="stage-content">
+          <div class="stage-title">Ideas Captured</div>
+          <div class="stage-count">ATLAS flagged 6 as high-potential</div>
+        </div>
+        <div class="stage-bar"><div class="stage-bar-fill purple" style="width:60%"></div></div>
+      </div>
+
+      <div class="pipeline-stage">
+        <div class="stage-number">6</div>
+        <div class="stage-content">
+          <div class="stage-title">ATLAS-Scored & Routed</div>
+          <div class="stage-count">Matched to agents: 4 · Needs your input: 2</div>
+        </div>
+        <div class="stage-bar"><div class="stage-bar-fill gold" style="width:35%"></div></div>
+      </div>
+
+      <div class="pipeline-stage">
+        <div class="stage-number">2</div>
+        <div class="stage-content">
+          <div class="stage-title">In Development</div>
+          <div class="stage-count">Subscription box concept · Event portrait upsell</div>
+        </div>
+        <div class="stage-bar"><div class="stage-bar-fill gold" style="width:15%"></div></div>
+      </div>
+
+      <div class="pipeline-stage">
+        <div class="stage-number">0</div>
+        <div class="stage-content">
+          <div class="stage-title">Generating Revenue</div>
+          <div class="stage-count">Pipeline active — first conversions estimated March</div>
+        </div>
+        <div class="stage-bar"><div class="stage-bar-fill green" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- REVENUE BY AGENT -->
+    <div class="insights-panel animate-in delay-6">
+      <div class="insights-title">Revenue by Agent — February</div>
+
+      <div class="revenue-chart">
+        <div class="rev-bar-row">
+          <span class="rev-bar-label">Sock Riot</span>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill" style="width:72%;background:var(--red)"></div>
+          </div>
+          <span class="rev-bar-value">$2,180</span>
+        </div>
+        <div class="rev-bar-row">
+          <span class="rev-bar-label">BermSnap</span>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill" style="width:61%;background:var(--amber)"></div>
+          </div>
+          <span class="rev-bar-value">$1,840</span>
+        </div>
+        <div class="rev-bar-row">
+          <span class="rev-bar-label">Guide</span>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill" style="width:59%;background:var(--blue)"></div>
+          </div>
+          <span class="rev-bar-value">$1,800</span>
+        </div>
+        <div class="rev-bar-row">
+          <span class="rev-bar-label">Dubble-O</span>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill" style="width:25%;background:var(--gold)"></div>
+          </div>
+          <span class="rev-bar-value">$740</span>
+        </div>
+        <div class="rev-bar-row">
+          <span class="rev-bar-label">ORP</span>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill" style="width:6%;background:var(--green)"></div>
+          </div>
+          <span class="rev-bar-value">$180*</span>
+        </div>
+        <div class="rev-bar-row">
+          <span class="rev-bar-label">Plotter</span>
+          <div class="rev-bar-track">
+            <div class="rev-bar-fill" style="width:0%;background:var(--cyan)"></div>
+          </div>
+          <span class="rev-bar-value">$0</span>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;">TOTAL PORTFOLIO</span>
+          <span style="font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--gold);">$6,740</span>
+        </div>
+        <div style="text-align:right;font-family:'DM Mono',monospace;font-size:9px;color:var(--text-dim);margin-top:2px;">*ORP = asset value, not realized</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUBBLE-O WIDGET (spanning full width as a compact bar) -->
+  <div class="widget animate-in delay-7" style="display:flex;align-items:center;gap:20px;">
+    <div class="widget-agent" style="min-width:120px;">
+      <div class="agent-dot dubble"></div>
+      <span class="agent-name dubble">DUBBLE-O</span>
+    </div>
+    <div class="widget-blurb" style="margin-bottom:0;min-height:auto;flex:1;">
+      Shopify store live. <em>5 products listed</em>. Top seller: laser-cut coaster set. Social media agent posting 3x/week on Instagram. Brand story angle "designed for my life" resonating — 12% engagement rate.
+    </div>
+    <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;">
+      <span class="metric-value">$740</span>
+      <span class="metric-label">MTD</span>
+      <span class="metric-change up">+15%</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">ATLAS · CHIEF EXECUTIVE AGENT · DUBBLE-O DESIGN CO. · POWERED BY OPENCLAW</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    const h = now.getHours();
+    const m = now.getMinutes().toString().padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    document.getElementById('clock').textContent = `${h12}:${m} ${ampm}`;
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  // Focus timer countdown (visual only)
+  let focusSeconds = 25 * 60;
+  function updateFocusTimer() {
+    const m = Math.floor(focusSeconds / 60).toString().padStart(2, '0');
+    const s = (focusSeconds % 60).toString().padStart(2, '0');
+    document.getElementById('focusTimer').textContent = `${m}:${s}`;
+    if (focusSeconds > 0) focusSeconds--;
+  }
+  setInterval(updateFocusTimer, 1000);
+</script>
+
+</body>
+</html>
